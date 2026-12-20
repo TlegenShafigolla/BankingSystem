@@ -13,7 +13,7 @@ public class DebitAccount extends BankAccount {
     @Override
     public void withdraw(long amount) {
         if (amount > getBalance()) {
-            throw new InsufficientFundsException("amount to withdraw is greater than balance", amount, getBalance());
+            throw new InsufficientFundsException("amount to withdraw is greater than balance", getBalance(), amount);
         }
         decreaseBalance(amount);
     }
