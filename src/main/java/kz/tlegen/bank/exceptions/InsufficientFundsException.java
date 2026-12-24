@@ -1,4 +1,4 @@
-package exceptions;
+package kz.tlegen.bank.exceptions;
 
 public class InsufficientFundsException extends RuntimeException {
     private final long requestedAmount;

@@ -1,4 +1,4 @@
-package exceptions;
+package kz.tlegen.bank.exceptions;
 
 public class AccountNotFoundException extends RuntimeException {
     private final String accountNumber;

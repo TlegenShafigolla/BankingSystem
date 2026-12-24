@@ -1,4 +1,6 @@
-import exceptions.InsufficientFundsException;
+package kz.tlegen.bank;
+
+import kz.tlegen.bank.exceptions.InsufficientFundsException;
 
 public class DebitAccount extends BankAccount {
 

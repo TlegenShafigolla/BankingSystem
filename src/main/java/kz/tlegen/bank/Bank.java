@@ -1,6 +1,9 @@
-import exceptions.AccountNotFoundException;
+package kz.tlegen.bank;
 
+import kz.tlegen.bank.exceptions.AccountNotFoundException;
 import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Bank {
     private final BankAccount[] accounts;
@@ -76,6 +79,9 @@ public class Bank {
             }
         }
     }
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(Bank.class);
 
     private static String formatAccountInfo(BankAccount account, String type, String additionalInfo) {
         return String.format(

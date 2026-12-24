@@ -1,3 +1,8 @@
+package kz.tlegen.bank;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public abstract class BankAccount {
     private final String accountNumber;
     private final String ownerName;
@@ -63,4 +68,7 @@ public abstract class BankAccount {
             );
         }
     }
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(BankAccount.class);
 }
