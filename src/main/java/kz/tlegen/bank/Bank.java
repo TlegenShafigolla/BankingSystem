@@ -1,11 +1,16 @@
 package kz.tlegen.bank;
 
 import kz.tlegen.bank.exceptions.AccountNotFoundException;
+
 import java.util.Arrays;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Bank {
+    private static final Logger logger =
+            LoggerFactory.getLogger(Bank.class);
+
     private final BankAccount[] accounts;
     private int count;
 
@@ -14,21 +19,30 @@ public class Bank {
             throw new IllegalArgumentException("capacity must be greater than zero");
         }
         this.accounts = new BankAccount[capacity];
+        logger.info("Bank created with capacity {}", capacity);
     }
 
     public boolean addAccount(BankAccount account) {
-        if (account == null || count == accounts.length) {
+        if (account == null) {
+            logger.warn("Cannot add a null account");
+            return false;
+        }
+        if (count == accounts.length) {
+            logger.warn("Bank capacity limit reached");
             return false;
         }
         if (findAccountByNumber(account.getAccountNumber()) != null) {
+            logger.warn("Account already exists");
             return false;
         }
         accounts[count++] = account;
+        logger.info("Account added. Total accounts: {}", count);
 
         return true;
     }
 
     public BankAccount findAccount(String accountNumber) {
+        logger.debug("Searching for account");
         BankAccount account = findAccountByNumber(accountNumber);
         if (account == null) {
             throw new AccountNotFoundException(accountNumber);
@@ -42,11 +56,12 @@ public class Bank {
     }
 
     public void transfer(String from, String to, long amount) {
+        logger.debug("Transfer started");
         if (from == null || to == null) {
             throw new IllegalArgumentException("Account numbers must not be null");
         }
         if (from.equals(to)) {
-            throw new IllegalArgumentException("\tCannot transfer money to the same account");
+            throw new IllegalArgumentException("Cannot transfer money to the same account");
         }
         if (amount <= 0) {
             throw new IllegalArgumentException("amount must be greater than zero");
@@ -59,8 +74,10 @@ public class Bank {
 
         try {
             toAccount.deposit(amount);
+            logger.info("Transfer completed successfully");
         } catch (ArithmeticException e) {
             fromAccount.deposit(amount);
+            logger.error("Transfer failed. Rollback completed", e);
             throw e;
         }
     }
@@ -79,9 +96,6 @@ public class Bank {
             }
         }
     }
-
-    private static final Logger logger =
-            LoggerFactory.getLogger(Bank.class);
 
     private static String formatAccountInfo(BankAccount account, String type, String additionalInfo) {
         return String.format(
