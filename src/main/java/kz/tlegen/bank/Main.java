@@ -6,12 +6,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Main {
+    private static final Logger logger =
+            LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
-        logger.trace("TRACE message");
-        logger.debug("DEBUG message");
         logger.info("Application started");
-        logger.warn("WARNING message");
-        logger.error("ERROR message");
 
         Bank bank = new Bank(10);
         bank.addAccount(new DebitAccount("001", "Tlegen", 1000));
@@ -28,6 +27,7 @@ public class Main {
         executeTransfer(bank, "002", "001", 1200);
 
         bank.printAccountsInfo();
+        logger.info("Application finished");
     }
 
     private static void executeTransfer(Bank bank,
@@ -39,10 +39,15 @@ public class Main {
             System.out.printf(
                     "Transfer successful.%nAmount: %d%n", amount);
         } catch (ArithmeticException e) {
-            System.out.print("Transfer failed due to balance overflow.");
-        } catch (IllegalArgumentException | AccountNotFoundException e) {
+            System.out.println("Transfer failed due to balance overflow.");
+        } catch (IllegalArgumentException e) {
+            logger.warn("Transfer rejected due to invalid arguments");
+            System.out.print(e.getMessage());
+        } catch (AccountNotFoundException e) {
+            logger.warn("Account not found.");
             System.out.print(e.getMessage());
         } catch (InsufficientFundsException e) {
+            logger.warn("Transfer rejected due to insufficient funds");
             long missingAmount = e.getRequestedAmount() - e.getAvailableAmount();
             System.out.printf(
                     "Insufficient funds.%n" +
@@ -51,11 +56,12 @@ public class Main {
                             "Missing: %d%n",
                     e.getRequestedAmount(), e.getAvailableAmount(), missingAmount
             );
+        } catch (RuntimeException e) {
+            logger.error("Unexpected error during transfer", e);
+            throw e;
         } finally {
+            logger.info("Transfer finished.");
             System.out.println("Operation finished.");
         }
     }
-
-    private static final Logger logger =
-            LoggerFactory.getLogger(Main.class);
 }
